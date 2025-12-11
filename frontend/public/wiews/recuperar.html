@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recuperar Contraseña</title>
+    <style>
+        /* --- ESTILOS COMPARTIDOS --- */
+        body, html { height: 100%; margin: 0; font-family: 'Segoe UI', sans-serif; }
+        
+        body {
+            background-image: url('/img/image_0.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-box {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            width: 300px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .login-box h2 { color: white; margin-bottom: 10px; font-weight: 600; }
+        .login-box p { color: #f0f0f0; font-size: 0.9em; margin-bottom: 20px; }
+
+        .input-group { margin-bottom: 20px; }
+        .input-group input {
+            width: 100%; padding: 10px; box-sizing: border-box; border: none;
+            border-radius: 5px; background-color: rgba(255, 255, 255, 0.9);
+            color: #333; outline: none;
+        }
+
+        .btn-login {
+            width: 100%; padding: 12px; background-color: #00b4d8; border: none;
+            border-radius: 5px; color: white; cursor: pointer; font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        .btn-login:hover { background-color: #0077b6; }
+
+        .extra-links { margin-top: 20px; font-size: 14px; }
+        .extra-links a { color: #ffffff; text-decoration: none; opacity: 0.9; }
+        .extra-links a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="login-box">
+        <h2>Recuperar</h2>
+        <p>Ingresa tu correo y te enviaremos las instrucciones.</p>
+        
+        <form action="#">
+            <div class="input-group">
+                <input type="email" placeholder="Gmail / Correo" required>
+            </div>
+
+            <button type="submit" class="btn-login">Enviar</button>
+        </form>
+
+        <div class="extra-links">
+            <a href="index.html">← Volver al inicio de sesión</a>
+        </div>
+    </div>
+
+</body>
+</html>

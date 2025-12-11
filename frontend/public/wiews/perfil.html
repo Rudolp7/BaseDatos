@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil</title>
+    <style>
+        /* --- ESTILOS BÁSICOS (Mismos del Main) --- */
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0a0a2a;
+        }
+
+        body {
+            /* IMPORTANTE: Asegúrate de que coincida con tu imagen */
+            background-image: url('/img/image_0.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+        /* --- HEADER (Para volver atrás) --- */
+        .header-simple {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+            background-color: rgba(255, 255, 255, 0.1); 
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-volver {
+            text-decoration: none;
+            color: white;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: color 0.3s;
+        }
+        .btn-volver:hover { color: #00b4d8; }
+
+        /* --- CONTENEDOR PRINCIPAL DEL PERFIL --- */
+        .profile-container {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 30px;
+            padding: 50px 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+            flex-wrap: wrap; /* Para que se adapte a celulares */
+        }
+
+        /* --- COLUMNA IZQUIERDA (SIDEBAR) --- */
+        .profile-sidebar {
+            flex: 1;
+            min-width: 300px;
+            background-color: rgba(255, 255, 255, 0.15); /* Vidrio */
+            backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Foto Grande */
+        .large-profile-pic {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background-color: #ccc; /* Gris inicial */
+            margin: 0 auto 20px auto;
+            border: 5px solid rgba(255,255,255,0.5);
+            position: relative;
+            background-image: url('https://via.placeholder.com/160/CCCCCC/FFFFFF?text=Sin+Foto');
+            background-size: cover;
+            background-position: center;
+            overflow: hidden;
+            transition: border-color 0.3s;
+        }
+        
+        .large-profile-pic:hover {
+            border-color: #00b4d8;
+        }
+
+        /* Etiqueta para subir foto (Overlay) */
+        .upload-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40px;
+            background-color: rgba(0, 0, 0, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .upload-overlay span {
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+        }
+        .upload-overlay:hover { background-color: rgba(0, 180, 216, 0.8); }
+
+        /* Input oculto */
+        #file-input { display: none; }
+
+        /* Nombre de usuario y lápiz */
+        .user-name-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .user-name {
+            color: white;
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .edit-icon {
+            cursor: pointer;
+            color: rgba(255,255,255,0.7);
+            transition: color 0.3s, transform 0.2s;
+        }
+        .edit-icon:hover {
+            color: #00b4d8;
+            transform: scale(1.1);
+        }
+
+        .user-role {
+            color: #00b4d8;
+            font-weight: 500;
+            font-size: 16px;
+            display: block;
+        }
+
+        /* --- COLUMNA DERECHA (DETALLES) --- */
+        .profile-details {
+            flex: 2; /* Ocupa más espacio */
+            min-width: 400px;
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .section-title {
+            color: white;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            font-size: 1.4rem;
+        }
+
+        /* Grid para los campos del formulario */
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr; /* Dos columnas */
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #ccc;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background-color: rgba(255, 255, 255, 0.1); /* Input transparente */
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            background-color: rgba(255, 255, 255, 0.2);
+            border-color: #00b4d8;
+        }
+
+        /* Estilo para campos de solo lectura */
+        .readonly-input {
+            opacity: 0.7;
+            cursor: not-allowed;
+            background-color: rgba(0, 0, 0, 0.2) !important;
+        }
+
+        /* Botón Guardar */
+        .btn-save {
+            background-color: #00b4d8;
+            color: white;
+            padding: 12px 35px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            font-weight: bold;
+            float: right;
+            box-shadow: 0 4px 15px rgba(0, 180, 216, 0.3);
+            transition: transform 0.2s, background-color 0.3s;
+        }
+
+        .btn-save:hover {
+            background-color: #0077b6;
+            transform: translateY(-2px);
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="header-simple">
+        <a href="main.html" class="btn-volver">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+            Regresar al Panel
+        </a>
+        <div style="color:white; font-weight:bold;">Ajustes de Cuenta</div>
+    </header>
+
+    <div class="profile-container">
+        
+        <div class="profile-sidebar">
+            
+            <div class="large-profile-pic" id="preview-pic">
+                <label for="file-input" class="upload-overlay">
+                    <span>📷 Subir foto</span>
+                </label>
+            </div>
+            <input type="file" id="file-input" accept="image/*">
+
+            <div class="user-name-container">
+                <span class="user-name" id="display-name">Tu Usuario</span>
+                <svg class="edit-icon" onclick="editarNombre()" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+            </div>
+            
+            <span class="user-role">Alumno Activo</span>
+        </div>
+
+        <div class="profile-details">
+            
+            <h3 class="section-title">Datos Personales</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" value="Juan Pérez López" id="input-full-name">
+                </div>
+                <div class="form-group">
+                    <label>Correo Institucional</label>
+                    <input type="email" value="al190245@umich.mx">
+                </div>
+                <div class="form-group">
+                    <label>Teléfono</label>
+                    <input type="tel" value="443 123 4567">
+                </div>
+                <div class="form-group">
+                    <label>Ciudad</label>
+                    <input type="text" value="Morelia, Michoacán">
+                </div>
+            </div>
+
+            <h3 class="section-title">Información Académica</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Matrícula / ID</label>
+                    <input type="text" value="1902456" class="readonly-input" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Carrera</label>
+                    <input type="text" value="Ing. Electrónica" class="readonly-input" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Semestre</label>
+                    <input type="text" value="5to Semestre">
+                </div>
+                <div class="form-group">
+                    <label>Promedio</label>
+                    <input type="text" value="9.2" class="readonly-input" readonly style="color: #00b4d8; font-weight:bold;">
+                </div>
+            </div>
+
+            <button class="btn-save" onclick="guardarCambios()">Guardar Cambios</button>
+
+        </div>
+
+    </div>
+
+    <script>
+        // 1. CAMBIAR LA FOTO DE PERFIL
+        const fileInput = document.getElementById('file-input');
+        const previewPic = document.getElementById('preview-pic');
+
+        fileInput.addEventListener('change', function(evento) {
+            const archivo = evento.target.files[0];
+            if (archivo) {
+                const lector = new FileReader();
+                lector.onload = function(e) {
+                    // Pone la imagen seleccionada como fondo del círculo
+                    previewPic.style.backgroundImage = `url('${e.target.result}')`;
+                    // Quita el borde gris si quieres o lo deja
+                }
+                lector.readAsDataURL(archivo);
+            }
+        });
+
+        // 2. EDITAR EL NOMBRE DE USUARIO
+        function editarNombre() {
+            let nuevoNombre = prompt("Escribe tu nuevo nombre de usuario:");
+            if (nuevoNombre && nuevoNombre.trim() !== "") {
+                document.getElementById('display-name').innerText = nuevoNombre;
+                // También actualizamos el campo de nombre abajo si quieres
+                document.getElementById('input-full-name').value = nuevoNombre;
+            }
+        }
+
+        // 3. BOTÓN GUARDAR
+        function guardarCambios() {
+            alert("¡Tus datos se han actualizado correctamente! ✅");
+        }
+    </script>
+
+</body>
+</html>

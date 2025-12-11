@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horarios</title>
+    <style>
+        /* --- 1. ESTILOS GLOBALES Y FONDO --- */
+        body, html {
+            height: 100%;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0a0a2a;
+        }
+
+        body {
+            /* TU IMAGEN DE FONDO */
+            background-image: url('/img/image_0.jpeg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed; /* El fondo se queda quieto al bajar */
+        }
+
+        /* --- 2. HEADER Y NAVEGACIÓN --- */
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+            background-color: rgba(255, 255, 255, 0.1); 
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 100;
+        }
+
+        .nav-menu ul {
+            list-style: none; margin: 0; padding: 0; display: flex; gap: 25px;
+        }
+
+        .nav-menu a {
+            text-decoration: none; color: rgba(255, 255, 255, 0.9); font-weight: 500;
+            font-size: 16px; transition: all 0.3s; padding-bottom: 5px; border-bottom: 2px solid transparent;
+        }
+
+        .nav-menu a:hover, .nav-menu a.active {
+            color: #00b4d8; border-bottom: 2px solid #00b4d8;
+        }
+
+        /* --- 3. ÁREA DE USUARIO (Notificaciones y Perfil) --- */
+        .user-section {
+            display: flex; align-items: center; gap: 25px; position: relative;
+        }
+
+        .notification-bell {
+            color: white; cursor: pointer; transition: transform 0.2s;
+        }
+        .notification-bell:hover { transform: scale(1.1); color: #00b4d8; }
+
+        .profile-pic {
+            width: 45px; height: 45px; border-radius: 50%; background-color: #ccc; 
+            border: 2px solid rgba(255,255,255,0.7); cursor: pointer;
+            background-image: url('https://via.placeholder.com/150/CCCCCC/FFFFFF?text=User');
+            background-size: cover; background-position: center; transition: border-color 0.3s;
+        }
+        .profile-pic:hover { border-color: #00b4d8; }
+
+        /* --- 4. DROPDOWNS (Menús desplegables) --- */
+        .dropdown-box {
+            display: none; position: absolute; background-color: rgba(255, 255, 255, 0.95);
+            color: #333; border-radius: 10px; box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            padding: 15px; z-index: 200; border: 1px solid #ccc; text-align: left;
+            animation: fadeIn 0.3s ease;
+        }
+
+        #caja-notificaciones { top: 55px; right: 60px; width: 250px; text-align: center; }
+        #menu-perfil { top: 60px; right: 0; width: 180px; padding: 10px 0; }
+        #menu-perfil a { display: block; padding: 10px 20px; color: #333; text-decoration: none; transition: 0.2s; }
+        #menu-perfil a:hover { background-color: #f0f0f0; color: #0077b6; }
+        .divider { height: 1px; background-color: #ddd; margin: 5px 0; }
+        .active { display: block !important; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- 5. CHAT WIDGET --- */
+        .chat-widget-container { position: fixed; bottom: 30px; right: 30px; z-index: 300; display: flex; flex-direction: column; align-items: flex-end; }
+        .chat-toggle-btn { width: 60px; height: 60px; background-color: #00b4d8; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; border: none; color: white; transition: 0.3s; box-shadow: 0 4px 15px rgba(0,180,216,0.4); }
+        .chat-toggle-btn:hover { transform: scale(1.1); background-color: #0077b6; }
+        
+        .chat-window { display: none; width: 300px; height: 400px; background-color: white; border-radius: 15px; margin-bottom: 15px; flex-direction: column; overflow: hidden; animation: popUp 0.3s; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+        .chat-window.open { display: flex; }
+        
+        .chat-header { background-color: #0077b6; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; }
+        .chat-body { flex: 1; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #555; background-color: #f9f9f9; }
+        .chat-footer { padding: 10px; border-top: 1px solid #eee; background-color: white; }
+        .chat-footer input { width: 100%; padding: 10px; border-radius: 20px; border: 1px solid #ddd; outline: none; box-sizing: border-box; }
+        @keyframes popUp { from { transform: scale(0); opacity: 0; transform-origin: bottom right; } to { transform: scale(1); opacity: 1; } }
+
+        /* --- 6. CONTENIDO PRINCIPAL Y TABLA DE HORARIOS (Estilos específicos) --- */
+        .main-content-container {
+            padding: 50px;
+            color: white;
+            text-align: center;
+        }
+        
+        .content-card {
+             background-color: rgba(255, 255, 255, 0.1);
+             backdrop-filter: blur(10px);
+             padding: 40px;
+             border-radius: 15px;
+             max-width: 1000px; /* Más ancho para que quepa la tabla */
+             margin: 0 auto;
+             box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Estilos de la Tabla */
+        .table-responsive {
+            overflow-x: auto; /* Para celulares, permite scrollear la tabla */
+        }
+
+        .horario-table {
+            width: 100%;
+            border-collapse: collapse;
+            color: white;
+            margin-top: 25px;
+            font-size: 0.95rem;
+        }
+
+        .horario-table th {
+            background-color: rgba(0, 180, 216, 0.4); /* Azul transparente */
+            padding: 15px;
+            border: 1px solid rgba(255,255,255,0.1);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+
+        .horario-table td {
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 15px;
+            text-align: center;
+            vertical-align: middle;
+            background-color: rgba(0, 0, 0, 0.2); /* Un poco oscuro para leer mejor */
+            transition: background 0.3s;
+        }
+
+        .horario-table tr:hover td {
+            background-color: rgba(255, 255, 255, 0.1); /* Efecto al pasar el mouse */
+        }
+
+        /* Etiquetas de colores para las materias */
+        .materia-tag {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            margin-bottom: 5px;
+        }
+
+        .mat-prog { background-color: #ffbe0b; color: #333; } /* Amarillo */
+        .mat-circ { background-color: #fb5607; color: white; } /* Naranja */
+        .mat-fis  { background-color: #8338ec; color: white; } /* Morado */
+
+    </style>
+</head>
+<body>
+
+    <header class="main-header">
+        <nav class="nav-menu">
+            <ul>
+                <li><a href="horarios.html" class="active">Horarios</a></li>
+                <li><a href="inscripciones.html">Inscripciones</a></li>
+                <li><a href="asesores.html">Asesores</a></li>
+                <li><a href="materias.html">Materias</a></li>
+            </ul>
+        </nav>
+
+        <div class="user-section">
+            <div class="notification-bell" id="btn-notificaciones">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            </div>
+            <div class="dropdown-box" id="caja-notificaciones">
+                <h4 style="margin:0 0 10px 0; color:#0077b6;">Notificaciones</h4>
+                <p>¡Estás al día! :D</p>
+                <div style="font-size:30px; margin-top:10px;">🎉</div>
+            </div>
+
+            <div class="profile-pic" id="btn-perfil"></div>
+            <div class="dropdown-box" id="menu-perfil">
+                <a href="perfil.html">Mi perfil</a>
+                <a href="#">Mis cursos</a>
+                <a href="#">Configuraciones</a>
+                <div class="divider"></div>
+                <a href="index.html" style="color: #d90429;">Salir</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content-container">
+        <div class="content-card">
+            <h2 style="border-bottom: 2px solid rgba(255,255,255,0.3); padding-bottom:15px; margin-top:0;">Mi Horario Semestral</h2>
+            
+            <div class="table-responsive">
+                <table class="horario-table">
+                    <thead>
+                        <tr>
+                            <th>Hora</th>
+                            <th>Lunes</th>
+                            <th>Martes</th>
+                            <th>Miércoles</th>
+                            <th>Jueves</th>
+                            <th>Viernes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>07:00 - 09:00</strong></td>
+                            <td>
+                                <span class="materia-tag mat-circ">Circuitos I</span><br>
+                                <small>Lab A - Edif. B</small>
+                            </td>
+                            <td></td>
+                            <td>
+                                <span class="materia-tag mat-circ">Circuitos I</span><br>
+                                <small>Aula 3 - Edif. C</small>
+                            </td>
+                            <td></td>
+                            <td>
+                                <span class="materia-tag mat-circ">Circuitos I</span><br>
+                                <small>Aula 3 - Edif. C</small>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><strong>09:00 - 11:00</strong></td>
+                            <td>
+                                <span class="materia-tag mat-prog">Programación</span><br>
+                                <small>Aula 12 - Edif. A</small>
+                            </td>
+                            <td>
+                                <span class="materia-tag mat-prog">Programación</span><br>
+                                <small>Lab C - Sistemas</small>
+                            </td>
+                            <td></td>
+                            <td>
+                                <span class="materia-tag mat-prog">Programación</span><br>
+                                <small>Aula 12 - Edif. A</small>
+                            </td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td><strong>11:00 - 13:00</strong></td>
+                            <td></td>
+                            <td>
+                                <span class="materia-tag mat-fis">Física II</span><br>
+                                <small>Aula Magna</small>
+                            </td>
+                            <td>
+                                <span class="materia-tag mat-fis">Física II</span><br>
+                                <small>Aula Magna</small>
+                            </td>
+                            <td></td>
+                            <td>
+                                <span class="materia-tag mat-fis">Física II</span><br>
+                                <small>Aula Magna</small>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <div class="chat-widget-container">
+        <div class="chat-window" id="chat-window">
+            <div class="chat-header">
+                <span>Chat Asesoría</span>
+                <span id="close-chat" style="cursor: pointer; font-size: 20px;">&times;</span>
+            </div>
+            <div class="chat-body">
+                <div style="font-size: 40px; margin-bottom: 10px; color: #ccc;">💬</div>
+                <p style="margin:0; color:#555;">No tienes mensajes recientes.</p>
+                <p style="color: #0077b6; font-weight: bold; margin-top: 5px;">¡Ponte al día con tu asesor!</p>
+            </div>
+            <div class="chat-footer">
+                <input type="text" placeholder="Escribe un mensaje...">
+            </div>
+        </div>
+        <button class="chat-toggle-btn" id="btn-chat">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        </button>
+    </div>
+
+    <script>
+        // Referencias
+        const els = {
+            notif: document.getElementById('btn-notificaciones'), boxNotif: document.getElementById('caja-notificaciones'),
+            perf: document.getElementById('btn-perfil'), boxPerf: document.getElementById('menu-perfil'),
+            chatBtn: document.getElementById('btn-chat'), chatWin: document.getElementById('chat-window'), chatClose: document.getElementById('close-chat')
+        };
+
+        // Eventos Click
+        els.notif.addEventListener('click', (e) => { 
+            e.stopPropagation(); 
+            els.boxPerf.classList.remove('active'); 
+            els.boxNotif.classList.toggle('active'); 
+        });
+
+        els.perf.addEventListener('click', (e) => { 
+            e.stopPropagation(); 
+            els.boxNotif.classList.remove('active'); 
+            els.boxPerf.classList.toggle('active'); 
+        });
+
+        els.chatBtn.addEventListener('click', (e) => { 
+            e.stopPropagation(); 
+            els.chatWin.classList.toggle('open'); 
+        });
+
+        els.chatClose.addEventListener('click', () => els.chatWin.classList.remove('open'));
+
+        // Cerrar al dar clic fuera
+        document.addEventListener('click', (e) => {
+            if(!els.boxNotif.contains(e.target) && !els.notif.contains(e.target)) els.boxNotif.classList.remove('active');
+            if(!els.boxPerf.contains(e.target) && !els.perf.contains(e.target)) els.boxPerf.classList.remove('active');
+            if(!els.chatWin.contains(e.target) && !els.chatBtn.contains(e.target)) els.chatWin.classList.remove('open');
+        });
+    </script>
+</body>
+</html>
